@@ -93,3 +93,10 @@ body[data-page="watering-without-a-faucet"] .guide-content td:before{content:att
 .community-notes>header{margin-bottom:20px}
 .community-notes section{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
 .community-notes section h2{margin:8px 0 14px}
+
+/* Compact, equally accessible consent choices. */
+.consent{left:auto;right:16px;bottom:16px;max-width:510px;margin:0;padding:12px 15px;border:1px solid var(--line);border-radius:8px;gap:12px;box-shadow:0 2px 12px #0002;align-items:center;flex-direction:row}
+.consent p{font-size:13px;line-height:1.45}
+.consent-actions{gap:7px;width:auto}
+.consent-actions button,.consent-actions button:last-child{min-width:65px;min-height:44px;padding:8px 12px;border:1px solid #8794a2;border-radius:5px;background:#fff;color:var(--ink);font-size:13px}
+@media(max-width:600px){.consent{left:10px;right:10px;bottom:10px;max-width:none;flex-direction:column;align-items:stretch;padding:12px}.consent-actions{width:100%}.consent-actions button{flex:1}}
