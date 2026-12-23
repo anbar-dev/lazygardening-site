@@ -6,19 +6,73 @@
  const source=safe(params.get('src'))||'direct_or_unknown';
  const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  let publicHost=false;try{const u=new URL(cfg.siteUrl);publicHost=u.origin===location.origin&&location.pathname.startsWith(u.pathname.replace(/\/?$/,'/'));}catch(_){}
+ // Owner exclusion is local to this browser and applies before either tag starts.
+ const ownerKey='lgl-owner-exclusion-v1';
+ let owner=false;
+ try{
+  if(params.get('owner')==='1')localStorage.setItem(ownerKey,'1');
+  if(params.get('owner')==='0')localStorage.removeItem(ownerKey);
+  owner=localStorage.getItem(ownerKey)==='1';
+ }catch(_){}
+ if(params.get('owner')==='1')owner=true;
  const useGTM=/^GTM-[A-Z0-9]+$/.test(cfg.tagManagerId||'');
- const test=local||params.get('test')==='1'||params.get('debug')==='1'||!cfg.analyticsEnabled||!publicHost||(!useGTM&&!/^G-[A-Z0-9]+$/.test(cfg.measurementId||''));
+ const test=owner||local||params.get('test')==='1'||params.get('debug')==='1'||!cfg.analyticsEnabled||!publicHost||(!useGTM&&!/^G-[A-Z0-9]+$/.test(cfg.measurementId||''));
  // Independent first-party collector. No visitor IDs or browser storage.
  let collector=null;
  try{
   const u=new URL(cfg.collectorUrl||'');
-  if(publicHost&&!local&&params.get('test')!=='1'&&params.get('debug')!=='1'&&u.protocol==='https:')collector=u.href;
+  if(!owner&&publicHost&&!local&&params.get('test')!=='1'&&params.get('debug')!=='1'&&u.protocol==='https:')collector=u.href;
  }catch(_){}
  const device=()=>window.matchMedia&&window.matchMedia('(max-width: 700px)').matches?'mobile':'desktop';
  function collect(name,data={}){
   if(!collector)return;
   const payload={event:name,page:document.body.dataset.page,device:device(),entry_source:source,...data};
   try{fetch(collector,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});}catch(_){}
+ }
+ // Describe the current page arrival without storing a visitor or session ID.
+ const sources=new Set(['reddit','google','bing','duckduckgo','yahoo','facebook','instagram','pinterest','youtube','quora','newsletter']);
+ const media=new Set(['organic','social','referral','email','cpc','paid_social','other']);
+ function arrival(){
+  const info={navigation_type:'unknown',entry_channel:'unknown'};
+  const campaignSource=(params.get('utm_source')||'').toLowerCase();
+  const medium=(params.get('utm_medium')||'').toLowerCase();
+  const campaign=params.get('utm_campaign')||'';
+  if(sources.has(campaignSource))info.campaign_source=campaignSource;
+  if(media.has(medium))info.campaign_medium=medium;
+  if(safe(campaign)&&Array.isArray(cfg.measurementCampaigns)&&cfg.measurementCampaigns.includes(campaign))info.campaign=campaign;
+  let ref;try{ref=new URL(document.referrer);}catch(_){}
+  if(ref&&['http:','https:'].includes(ref.protocol)){
+   if(ref.origin===location.origin){
+    info.navigation_type='internal';info.entry_channel='internal';
+    try{
+     const base=new URL(cfg.siteUrl).pathname.replace(/\/?$/,'/');
+     const relative=ref.pathname.startsWith(base)?ref.pathname.slice(base.length):null;
+     const id=relative===''?'index':relative?.replace(/\.html$/,'');
+     if(id&&Array.isArray(cfg.pageIds)&&cfg.pageIds.includes(id))info.previous_page=id;
+    }catch(_){}
+   }else{
+    info.navigation_type='external';
+    const host=ref.hostname.toLowerCase().replace(/^www\./,'');
+    if(/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(host)&&host.length<=253)info.referrer_domain=host;
+    const known=host==='redd.it'||host==='reddit.com'||host.endsWith('.reddit.com')?'reddit':
+     /(^|\.)google\.[a-z.]+$/.test(host)?'google':
+     /(^|\.)bing\.com$/.test(host)?'bing':
+     /(^|\.)duckduckgo\.com$/.test(host)?'duckduckgo':
+     /(^|\.)yahoo\.[a-z.]+$/.test(host)?'yahoo':
+     /(^|\.)pinterest\.[a-z.]+$/.test(host)?'pinterest':
+     /(^|\.)facebook\.com$/.test(host)?'facebook':
+     /(^|\.)instagram\.com$/.test(host)?'instagram':
+     /(^|\.)youtube\.com$/.test(host)?'youtube':null;
+    info.entry_channel=['google','bing','duckduckgo','yahoo'].includes(known)?'search':
+     known?'social':'referral';
+    if(known)info.referrer_source=known;
+   }
+  }
+  if(info.navigation_type!=='internal'&&info.campaign_medium){
+   const channels={organic:'search',social:'social',referral:'referral',email:'email',cpc:'paid',paid_social:'paid'};
+   if(channels[info.campaign_medium])info.entry_channel=channels[info.campaign_medium];
+  }
+  return info;
  }
  const events=[];
  let consent='unset',loaded=false;
@@ -69,8 +123,8 @@
  if(params.get('debug')==='1'){
   const box=document.createElement('details');box.className='debug';const summary=document.createElement('summary');summary.textContent='Local test events — no data sent';const pre=document.createElement('pre');pre.id='debug-events';box.append(summary,pre);document.body.append(box);
  }
- if(test)event('page_view');
- else collect('page_view');
+ if(test)event('page_view',arrival());
+ else collect('page_view',arrival());
  function placement(el){
   const area=el.closest&&el.closest('[data-solution], .discovery-item, .lead-story, .related, footer, header, main');
   if(!area)return 'unknown';
