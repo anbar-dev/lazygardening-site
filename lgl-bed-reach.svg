@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 310" role="img" aria-labelledby="title desc">
+<title id="title">Reachable bed, viewed from above</title><desc id="desc">Two narrow planting strips have paths on both sides. Arrows show reaching into the beds from the paths.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#183c83"/></marker></defs>
+<rect width="540" height="310" fill="#f1f4f7"/>
+<g fill="#e1cfb1" stroke="#755c3f" stroke-width="2"><rect x="76" y="58" width="158" height="200" rx="8"/><rect x="306" y="58" width="158" height="200" rx="8"/></g>
+<g fill="#708a4a" stroke="#46602c" stroke-width="1.5"><circle cx="116" cy="88" r="11"/><circle cx="194" cy="88" r="11"/><circle cx="346" cy="88" r="11"/><circle cx="424" cy="88" r="11"/><circle cx="116" cy="128" r="11"/><circle cx="194" cy="128" r="11"/><circle cx="346" cy="128" r="11"/><circle cx="424" cy="128" r="11"/><circle cx="116" cy="168" r="11"/><circle cx="194" cy="168" r="11"/><circle cx="346" cy="168" r="11"/><circle cx="424" cy="168" r="11"/><circle cx="116" cy="208" r="11"/><circle cx="194" cy="208" r="11"/><circle cx="346" cy="208" r="11"/><circle cx="424" cy="208" r="11"/><circle cx="116" cy="238" r="11"/><circle cx="194" cy="238" r="11"/><circle cx="346" cy="238" r="11"/><circle cx="424" cy="238" r="11"/></g>
+<g stroke="#183c83" stroke-width="3" marker-end="url(#arrow)"><path d="M32 152H150"/><path d="M266 152H169"/><path d="M274 192H385"/><path d="M508 192H399"/></g>
+<g fill="#1d2730" font-family="Arial,sans-serif" font-size="16" text-anchor="middle"><text x="155" y="32">Planting strip</text><text x="385" y="32">Planting strip</text><text x="270" y="287">Clear path between beds</text></g>
+<path d="M270 264V238" stroke="#183c83" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

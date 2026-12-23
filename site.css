@@ -46,3 +46,50 @@ body[data-page="watering-without-a-faucet"] .guide-content td:before{content:att
 }
 /* Editorial choices within practical guides */
 .editorial-note{border-left:3px solid #718a36;padding:15px 20px;margin:22px 0;background:#f4f6ed}.editorial-note h3{font-size:18px;margin-bottom:10px}.editorial-note p{font-size:15px}
+
+/* Keep the home discoveries readable on small screens. */
+@media(max-width:480px){
+ .side-finds{grid-template-columns:1fr}
+ .side-find{display:grid;grid-template-columns:minmax(90px,32%) minmax(0,1fr);align-items:center;gap:15px}
+ .side-find .find-photo{height:145px}
+ .side-find h2{font-size:20px;overflow-wrap:anywhere}
+ .side-find p{margin:8px 0}
+ .main-find-copy,.main-find-foot{padding-left:16px;padding-right:16px}
+}
+
+.seasonal-guides{margin-top:24px;border-top:1px solid var(--line);max-width:900px}
+.seasonal-guides .guide-row{padding:18px 0}
+
+.project-diagram{margin:28px 0 0;max-width:620px}
+.project-diagram img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.project-diagram figcaption{font-size:12px;color:var(--muted);margin-top:10px}
+.guide-content ol li p{margin-top:5px}
+
+.comparison-page{padding:30px 0 50px}
+.comparison-page>header{max-width:820px;margin-bottom:25px}
+.comparison-table{max-width:100%;overflow-x:auto;margin:25px 0 35px}
+.comparison-table th[scope="row"]{background:#fff;font-size:15px;min-width:120px}
+.comparison-table td{font-size:15px}
+.comparison-reading{margin-left:0;margin-right:0}
+.comparison-reading .guide-sources{padding-top:20px;margin-top:30px}
+@media(max-width:700px){
+ .comparison-table{overflow:visible}
+ .comparison-table table,.comparison-table tbody{display:block;width:100%}
+ .comparison-table caption{display:block}
+ .comparison-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ .comparison-table tr{display:block;border:1px solid var(--line);margin:0 0 15px;padding:8px 0}
+ .comparison-table td,.comparison-table th[scope="row"]{display:block;width:100%;min-width:0;border:0;padding:7px 13px}
+ .comparison-table td:before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--blue);margin-bottom:3px}
+}
+
+.context-links{border-top:1px solid var(--line);padding:24px 0 36px;max-width:900px}
+.context-links h2{font-size:21px;margin-bottom:16px}
+.context-links ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 30px}
+.context-links li a{font-weight:700;font-size:15px}
+.context-links li p{font-size:14px;color:var(--muted);margin-top:5px}
+@media(max-width:600px){.context-links ul{grid-template-columns:1fr;gap:14px}}
+
+.community-notes{padding:30px 0 45px;margin-left:0;margin-right:0}
+.community-notes>header{margin-bottom:20px}
+.community-notes section{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+.community-notes section h2{margin:8px 0 14px}
