@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id),cfg=window.LGL_CONFIG||{};
+ const testingMeasurement=cfg.measurementMode==='testing';
  const params=new URLSearchParams(location.search);
  const safe=v=>/^[a-zA-Z0-9_-]{1,80}$/.test(v||'')?v:null;
  const source=safe(params.get('src'))||'direct_or_unknown';
@@ -17,16 +18,31 @@
  if(params.get('owner')==='1')owner=true;
  const useGTM=/^GTM-[A-Z0-9]+$/.test(cfg.tagManagerId||'');
  const test=owner||local||params.get('test')==='1'||params.get('debug')==='1'||!cfg.analyticsEnabled||!publicHost||(!useGTM&&!/^G-[A-Z0-9]+$/.test(cfg.measurementId||''));
- // Independent first-party collector. No visitor IDs or browser storage.
+ // Site measurement starts before the banner choice; refusal stops browser linking.
  let collector=null;
  try{
   const u=new URL(cfg.collectorUrl||'');
   if(!owner&&publicHost&&!local&&params.get('test')!=='1'&&params.get('debug')!=='1'&&u.protocol==='https:')collector=u.href;
  }catch(_){}
+ const browserKey='lgl-browser-v1',visitKey='lgl-visit-v1';
+ const uuid=v=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v||'');
+ function clearIdentity(){try{localStorage.removeItem(browserKey);localStorage.removeItem(visitKey);}catch(_){} }
+ function identity(){
+  if(!collector||test||consent==='denied')return {};
+  try{
+   const now=Date.now();
+   let browser=JSON.parse(localStorage.getItem(browserKey)||'null');
+   if(!browser||!uuid(browser.id)||!Number.isFinite(browser.at)||now-browser.at>=90*86400000||browser.at>now){browser={id:window.crypto.randomUUID(),at:now};localStorage.setItem(browserKey,JSON.stringify(browser));localStorage.removeItem(visitKey);}
+   let visit=JSON.parse(localStorage.getItem(visitKey)||'null');
+   if(!visit||!uuid(visit.id)||!Number.isFinite(visit.at)||now-visit.at>=30*60000||visit.at>now)visit={id:window.crypto.randomUUID(),at:now};
+   visit.at=now;localStorage.setItem(visitKey,JSON.stringify(visit));
+   return {linking_enabled:true,analytics_consent:consent==='granted',browser_id:browser.id,visit_id:visit.id};
+  }catch(_){return {};}
+ }
  const device=()=>window.matchMedia&&window.matchMedia('(max-width: 700px)').matches?'mobile':'desktop';
  function collect(name,data={}){
   if(!collector)return;
-  const payload={event:name,page:document.body.dataset.page,device:device(),entry_source:source,...data};
+  const payload={event:name,page:document.body.dataset.page,device:device(),entry_source:source,...data,automation:window.navigator?.webdriver===true,...identity()};
   try{fetch(collector,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});}catch(_){}
  }
  // Describe the current page arrival without storing a visitor or session ID.
@@ -76,17 +92,17 @@
  }
  const events=[];
  let consent='unset',loaded=false;
- const choiceKey='lgl-analytics-consent-v1';
+ const choiceKey='lgl-analytics-consent-v2';
  const consentBox=$('consent'),settings=$('privacy-settings');
- function storedChoice(){try{const s=JSON.parse(localStorage.getItem(choiceKey)||'null');if(s&&['granted','denied'].includes(s.value)&&Date.now()-s.at<180*86400000&&s.at<=Date.now())return s.value;}catch(_){}return 'unset';}
+ function storedChoice(){try{let s=JSON.parse(localStorage.getItem(choiceKey)||'null');if(!s){const old=JSON.parse(localStorage.getItem('lgl-analytics-consent-v1')||'null');if(old?.value==='denied')s=old;}if(s&&['granted','denied'].includes(s.value)&&Date.now()-s.at<180*86400000&&s.at<=Date.now())return s.value;}catch(_){}return 'unset';}
  const cleanPage=()=>{const u=new URL(location.href);u.search='';u.hash='';for(const key of ['src','utm_source','utm_medium','utm_campaign','utm_content']){const v=safe(params.get(key));if(v)u.searchParams.set(key,v);}return u.href;};
  const cleanReferrer=()=>{try{const u=new URL(document.referrer);return u.origin+u.pathname;}catch(_){return '';}};
  function startAnalytics(){
-  if(test||loaded||consent!=='granted')return;
+  if(test||loaded||consent==='denied'||(!testingMeasurement&&consent!=='granted'))return;
   loaded=true;window.dataLayer=window.dataLayer||[];
   window.gtag=function(){window.dataLayer.push(arguments);};
   window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  if(consent==='granted')window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   const fields={allow_google_signals:false,allow_ad_personalization_signals:false,page_location:cleanPage(),page_referrer:cleanReferrer()};
   if(useGTM){
    window.gtag('set',fields);
@@ -101,10 +117,10 @@
   collect(name,data);
   const item={event:name,page_id:document.body.dataset.page,entry_source:source,test,...data};
   if(test){events.push(item);if(events.length>200)events.shift();if($('debug-events'))$('debug-events').textContent=JSON.stringify(events,null,2);}
-  if(!test&&consent==='granted'&&loaded)window.gtag('event',name,{...data,page_id:item.page_id,entry_source:source,transport_type:'beacon'});
+  if(!test&&loaded&&(testingMeasurement||consent==='granted'))window.gtag('event',name,{...data,page_id:item.page_id,entry_source:source,transport_type:'beacon'});
  }
  function choose(value){
-  consent=value;try{localStorage.setItem(choiceKey,JSON.stringify({value,at:Date.now()}));}catch(_){}
+  const previous=consent;consent=value;if(value!=='granted')clearIdentity();try{localStorage.setItem(choiceKey,JSON.stringify({value,at:Date.now()}));}catch(_){}
   if(consentBox)consentBox.hidden=true;
   if(!test){
    if(cfg.measurementId)window['ga-disable-'+cfg.measurementId]=value!=='granted';
@@ -114,9 +130,18 @@
     else window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
    }
   }
+  if(value==='granted'&&previous!=='granted')collect('visit_start',arrival());
   if($('consent-status'))$('consent-status').textContent=value==='granted'?'Optional analytics accepted.':'Optional analytics refused. Future collection is stopped.';
  }
- if(!test){consent=storedChoice();if(settings)settings.hidden=false;if(consent==='granted')startAnalytics();else if(consent==='unset'&&consentBox)consentBox.hidden=false;}
+ window.addEventListener('storage',e=>{
+  if(e.key!==choiceKey&&e.key!==null)return;
+  const next=storedChoice();if(next===consent)return;
+  consent=next;if(next==='denied')clearIdentity();
+  if(loaded)location.reload();
+  else if(next==='granted'){startAnalytics();collect('visit_start',arrival());}
+ });
+ if(owner)clearIdentity();
+ if(!test){consent=storedChoice();if(consent==='denied')clearIdentity();if(settings)settings.hidden=testingMeasurement;if(consent==='granted'||testingMeasurement)startAnalytics();else if(consent==='unset'&&consentBox)consentBox.hidden=false;}
  if($('consent-yes'))$('consent-yes').addEventListener('click',()=>choose('granted'));
  if($('consent-no'))$('consent-no').addEventListener('click',()=>choose('denied'));
  if(settings)settings.addEventListener('click',()=>{if(consentBox){consentBox.hidden=false;$('consent-no').focus();}});
@@ -136,7 +161,7 @@
  function recordClick(e){
   const target=e.target&&e.target.closest&&e.target.closest('a[href], button, summary');
   if(!target||target.closest('#consent, #privacy-settings'))return;
-  const data={placement:placement(target)};
+  const data={placement:placement(target),interaction_trusted:e.isTrusted===true};
   if(target.matches('a[href]')){
    let u;try{u=new URL(target.href,location.href);}catch(_){return;}
    if(!['https:','http:'].includes(u.protocol))return;
@@ -164,7 +189,7 @@
    a.href=u.href;
   }
   if(a.dataset.outbound){
-   const report=()=>event('amazon_click',{solution_id:a.dataset.outbound,link_domain:new URL(a.href).hostname,placement:placement(a)});
+   const report=e=>event('amazon_click',{interaction_trusted:e.isTrusted===true,solution_id:a.dataset.outbound,link_domain:new URL(a.href).hostname,placement:placement(a)});
    a.addEventListener('click',report);a.addEventListener('auxclick',e=>{if(e.button===1)report();});
   }
   if(a.dataset.discover)a.addEventListener('click',()=>event('solution_select',{solution_id:a.dataset.discover}));
