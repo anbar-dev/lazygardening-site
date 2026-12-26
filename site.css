@@ -60,6 +60,35 @@ body[data-page="watering-without-a-faucet"] .guide-content td:before{content:att
 .seasonal-guides{margin-top:24px;border-top:1px solid var(--line);max-width:900px}
 .seasonal-guides .guide-row{padding:18px 0}
 
+/* Expose practical routes before the first product on every screen. */
+.home-shortcuts{display:flex;flex-wrap:wrap;gap:4px 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;margin:0 0 24px}
+.home-shortcuts a{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-height:44px;text-decoration:none}
+.home-shortcuts a:hover{text-decoration:underline}
+@media(max-width:950px){body[data-page="index"] .find-photo-label .photo-action{display:none}}
+@media(max-width:700px){
+ .home-intro{padding-bottom:17px}
+ .home-shortcuts{gap:0 18px;margin-bottom:12px;padding:3px 0}
+ .home-shortcuts a{font-size:13px;gap:6px}
+ .finds-layout{gap:18px;margin-bottom:28px}
+ .main-find{display:grid;grid-template-columns:minmax(90px,31%) minmax(0,1fr);gap:8px 15px;padding:16px 0;background:none;border:0;border-bottom:1px solid var(--line)}
+ .main-find-copy{grid-column:2;grid-row:1;padding:0}
+ .main-find .section-label{font-size:10px;margin-bottom:8px}
+ .main-find h2{font-size:22px;line-height:1.2}
+ .main-find-copy p{font-size:14px;margin-top:8px}
+ .main-find>.find-photo{grid-column:1;grid-row:1 / span 2;height:150px;align-self:start;margin:0}
+ .main-find-foot{grid-column:2;grid-row:2;padding:0}
+ .main-find-foot p{font-size:12px;margin:0 0 6px}
+ .main-find-foot .find-detail{font-size:12px;min-height:44px;display:inline-flex;align-items:center}
+ .side-finds{grid-template-columns:1fr;grid-template-rows:auto;gap:18px}
+ .side-find{display:grid;grid-template-columns:minmax(90px,31%) minmax(0,1fr);gap:15px;align-items:start;padding-bottom:18px}
+ .side-find .find-photo{height:150px}
+ .side-find h2{font-size:21px}
+ .side-find p{font-size:14px;margin:8px 0}
+ .side-find .find-detail{min-height:44px;display:inline-flex;align-items:center}
+ .find-photo-label{font-size:11px;padding:7px 5px}
+ .find-image img{padding:6px}
+}
+
 .project-diagram{margin:28px 0 0;max-width:620px}
 .project-diagram img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 .project-diagram figcaption{font-size:12px;color:var(--muted);margin-top:10px}
@@ -93,6 +122,73 @@ body[data-page="watering-without-a-faucet"] .guide-content td:before{content:att
 .community-notes>header{margin-bottom:20px}
 .community-notes section{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
 .community-notes section h2{margin:8px 0 14px}
+
+/* A complete watering route, with the first choice ahead of the optional index. */
+.watering-guide{max-width:950px}
+.watering-guide>header{padding-bottom:20px}
+.watering-guide .standfirst{max-width:720px;margin:14px 0;font-size:18px}
+.watering-guide .updated{margin-top:12px}
+.watering-choice{border-top:3px solid var(--blue);background:var(--soft);padding:19px 22px;margin-bottom:20px;scroll-margin-top:18px}
+.watering-choice h2{font-size:22px;margin-bottom:12px}
+.watering-choice ul{list-style:none;padding:0;margin:0}
+.watering-choice li{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.watering-choice li a{font-weight:700;align-self:start}
+.watering-choice li span{color:var(--muted)}
+.watering-guide .guide-layout{display:block;border-top:0;max-width:800px}
+.watering-jump{margin:0;padding:12px 0}
+.watering-jump summary{font-size:14px}
+.watering-jump nav{display:grid;gap:12px;padding:12px 0;font-size:14px}
+.watering-guide .guide-content section{scroll-margin-top:18px;padding-top:30px}
+.watering-materials{border-left:3px solid var(--blue);padding:16px 20px;background:var(--soft);margin:20px 0}
+.watering-materials h3,.helper-note h3{font-size:18px;margin-bottom:12px}
+.watering-materials ul{margin-bottom:0}
+.watering-steps{margin:22px 0}
+.watering-steps li+li{margin-top:17px}
+.watering-guide .watering-illustration{max-width:560px}
+.guide .route-illustration{max-width:560px}
+.route-checks{margin:20px 0}
+#route>h3{font-size:19px;margin:24px 0 12px}
+.route-links a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.route-checks li+li{margin-top:16px}
+.route-example{padding:18px 20px;margin:22px 0;border-left:3px solid var(--blue);background:var(--soft)}
+.route-example h3{font-size:19px;margin-bottom:12px}
+.route-example p:last-child{margin-bottom:0}
+.paving-options{margin:0 0 18px}
+.paving-options>div{padding:15px 0;border-bottom:1px solid var(--line)}
+.paving-options>div:first-child{padding-top:0}
+.paving-options dt{font-size:17px;font-weight:700;margin-bottom:7px}
+.paving-options dd{font-size:15px;margin:0}
+.paving-product-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.guide .paving-illustration{max-width:560px}
+.watering-product{display:grid;grid-template-columns:185px minmax(0,1fr);gap:23px;border:1px solid var(--line);padding:20px;margin-top:24px;scroll-margin-top:18px}
+.watering-product-image{align-self:start;background:#fff}
+.watering-product img{display:block;width:100%;height:auto;object-fit:contain}
+.watering-product .section-label{font-size:10px;margin-bottom:8px}
+.watering-product h3{font-size:21px}
+.watering-product p{font-size:14px;margin:12px 0}
+.watering-product .selection-reason{font-weight:600}
+.watering-product .selection-scope,.selection-note .selection-scope{font-size:12px;color:var(--muted)}
+.watering-product .amazon{display:inline-block;padding:10px 0;min-height:44px;font-size:14px}
+.helper-note{padding:18px 22px;border-left:3px solid #718a36;background:#f4f6ed;margin:20px 0}
+.helper-note p{margin-bottom:0}
+.watering-results{margin:20px 0}
+.watering-results>div{border-top:1px solid var(--line);padding:15px 0}
+.watering-results dt{font-weight:700;font-size:16px;margin-bottom:7px}
+.watering-results dd{margin:0;font-size:15px}
+.selection-note{border-left:3px solid var(--blue);padding:12px 16px;margin-top:20px;background:var(--soft)}
+.selection-note h3{font-size:16px;margin-bottom:8px}
+.selection-note p{font-size:14px;margin:8px 0 0}
+@media(max-width:600px){
+ .watering-guide h1{font-size:28px;line-height:1.16}
+ .watering-guide .standfirst{font-size:16px;line-height:1.5}
+ .watering-guide>header{padding-bottom:17px}
+ .watering-choice{padding:15px;margin-bottom:14px}
+ .watering-choice h2{font-size:20px;margin-bottom:10px}
+ .watering-choice li{grid-template-columns:1fr;gap:4px;padding:10px 0;font-size:14px}
+ .watering-product{grid-template-columns:1fr;gap:16px;padding:16px}
+ .watering-product-image{max-width:170px}
+ .watering-materials{padding:15px}
+}
 
 /* Compact, equally accessible consent choices. */
 .consent{left:auto;right:16px;bottom:16px;max-width:510px;margin:0;padding:12px 15px;border:1px solid var(--line);border-radius:8px;gap:12px;box-shadow:0 2px 12px #0002;align-items:center;flex-direction:row}
